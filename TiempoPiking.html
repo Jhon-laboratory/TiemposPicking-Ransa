@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Registro de Tiempos - Portal de Tickets</title>
+
+    <!-- CSS del template -->
+    <link href="vendors/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendors/font-awesome/css/font-awesome.min.css" rel="stylesheet">
+    <link href="vendors/nprogress/nprogress.css" rel="stylesheet">
+    <link href="vendors/iCheck/skins/flat/green.css" rel="stylesheet">
+    <link href="vendors/select2/dist/css/select2.min.css" rel="stylesheet">
+    <link href="vendors/bootstrap-progressbar/css/bootstrap-progressbar-3.3.4.min.css" rel="stylesheet">
+    <link href="vendors/datatables.net-bs/css/dataTables.bootstrap.min.css" rel="stylesheet">
+    <link href="build/css/custom.min.css" rel="stylesheet">
+
+    <style>
+        .status-indicator {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        .status-complete {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status-incomplete {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        /* Indicadores de estado en la tabla */
+        .estado-registro {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        .estado-pendiente {
+            background-color: #dc3545;
+        }
+        .estado-iniciado {
+            background-color: #ffc107;
+        }
+        .estado-completado {
+            background-color: #28a745;
+        }
+        .badge-estado {
+            font-size: 10px;
+            padding: 3px 6px;
+        }
+
+        .well {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        /* Estilos para el menú de clientes y tiendas */
+        .menu-client-item, .menu-tienda-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            width: 100%;
+        }
+        .menu-client-item img, .menu-tienda-item img {
+            width: 40px;
+            height: 20px;
+            margin-right: 10px;
+            object-fit: contain;
+        }
+        .menu-client-item span, .menu-tienda-item span {
+            flex: 1;
+        }
+        .menu-tienda-item {
+            padding-left: 20px;
+        }
+        .client-indicator {
+            background: #2A3F54;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        
+        /* Nuevos estilos para la tabla verde */
+        .table-responsive {
+            margin-top: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .table {
+            margin-bottom: 0;
+        }
+        .table thead {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+        .table th {
+            color: white;
+            border: none;
+            padding: 15px 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+        .table td {
+            padding: 12px;
+            vertical-align: middle;
+            border-color: #e9ecef;
+        }
+        .table tbody tr {
+            transition: all 0.3s ease;
+        }
+        .table tbody tr:hover {
+            background-color: #f8fff9;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(40, 167, 69, 0.1);
+        }
+        .table tbody tr:nth-child(even) {
+            background-color: #f8fff9;
+        }
+        
+        /* Botones mejorados */
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        .btn-outline-primary {
+            border-color: #28a745;
+            color: #28a745;
+        }
+        .btn-outline-primary:hover {
+            background-color: #28a745;
+            color: white;
+            transform: translateY(-1px);
+        }
+        .btn-outline-success {
+            border-color: #20c997;
+            color: #20c997;
+        }
+        .btn-outline-success:hover {
+            background-color: #20c997;
+            color: white;
+            transform: translateY(-1px);
+        }
+        .btn-outline-info {
+            border-color: #17a2b8;
+            color: #17a2b8;
+        }
+        .btn-outline-info:hover {
+            background-color: #17a2b8;
+            color: white;
+            transform: translateY(-1px);
+        }
+        .sidebar-footer {
+            background: #2A3F54;
+            padding: 10px 0;
+            text-align: center;
+        }
+
+        .sidebar-footer a {
+            color: #fff;
+            padding: 10px 15px;
+            display: inline-block;
+            transition: all 0.3s ease;
+            border-radius: 3px;
+        }
+
+        .sidebar-footer a:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .sidebar-footer .glyphicon {
+            font-size: 16px;
+        }
+        
+        /* Badges mejorados */
+        .badge {
+            font-size: 11px;
+            padding: 6px 10px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+        
+        /* Panel de búsqueda */
+        .search-panel {
+            background: linear-gradient(135deg, #f8fff9 0%, #e8f5e8 100%);
+            border: 1px solid #d4edda;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        /* Paginación */
+        .pagination {
+            margin-top: 20px;
+            justify-content: center;
+        }
+        .page-link {
+            color: #28a745;
+            border: 1px solid #dee2e6;
+        }
+        .page-link:hover {
+            color: #155724;
+            background-color: #e9ecef;
+            border-color: #dee2e6;
+        }
+        .page-item.active .page-link {
+            background-color: #28a745;
+            border-color: #28a745;
+        }
+        
+        /* Controles de tabla */
+        .table-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .table-info {
+            color: #28a745;
+            font-weight: 500;
+        }
+        
+        /* Estados de botones */
+        .btn-registrado {
+            background-color: #28a745 !important;
+            color: white !important;
+            border-color: #28a745 !important;
+        }
+        
+        /* Badges de registrado */
+        .badge-registrado {
+            background-color: #28a745 !important;
+            color: white !important;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        /* Modal styles */
+        .modal-header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+        .time-controls {
+            display: flex;
+            gap: 10px;
+        }
+        .time-controls .form-group {
+            flex: 1;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .table-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-panel .input-group {
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body class="nav-md">
+    <div class="container body">
+        <div class="main_container">
+            <!-- SIDEBAR MODIFICADO -->
+            <div class="col-md-3 left_col">
+                <div class="left_col scroll-view">
+                    <div class="navbar nav_title" style="border: 0;">
+                        <a href="nueva_pagina.html" class="site_title">
+                            <img src="img/logo.png" alt="RANSA Logo" style="height: 40px;">
+                        </a>
+                    </div>
+                    <div class="clearfix"></div>
+
+                    <div class="profile clearfix">
+                        <div class="profile_info">
+                            <span>Bienvenido,</span>
+                            <h2 id="userName">User</h2>
+                        </div>
+                    </div>
+
+                    <br />
+
+                    <!-- MENU DINÁMICO -->
+                    <div id="sidebar-menu" class="main_menu_side hidden-print main_menu">
+                        <div class="menu_section">
+                            <ul class="nav side-menu">
+                                <!-- MENU DE CLIENTES -->
+                                <li>
+                                    <a><i class="fa fa-users"></i> Clientes <span class="fa fa-chevron-down"></span></a>
+                                    <ul class="nav child_menu" id="menuClientes">
+                                        <!-- Los clientes se cargarán dinámicamente aquí -->
+                                    </ul>
+                                </li>
+                                
+                                <!-- MENU DE TIENDAS -->
+                                <li>
+                                    <a><i class="fa fa-shopping-cart"></i> Tiendas <span class="fa fa-chevron-down"></span></a>
+                                    <ul class="nav child_menu" id="menuTiendas">
+                                        <!-- Las tiendas se cargarán dinámicamente aquí -->
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="sidebar-footer hidden-small">
+                        <a title="Configuración" data-toggle="tooltip" data-placement="top"><span class="glyphicon glyphicon-cog"></span></a>
+                        <a title="Pantalla Completa" data-toggle="tooltip" data-placement="top" onclick="toggleFullscreen()"><span class="glyphicon glyphicon-fullscreen"></span></a>
+                        <a title="Recargar" data-toggle="tooltip" data-placement="top" onclick="recargarPagina()"><span class="glyphicon glyphicon-refresh"></span></a>
+                        <a title="Salir" data-toggle="tooltip" data-placement="top" onclick="cerrarSesion()"><span class="glyphicon glyphicon-off"></span></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NAVBAR SUPERIOR -->
+            <div class="top_nav">
+                <div class="nav_menu">
+                    <div class="nav toggle">
+                        <a id="menu_toggle"><i class="fa fa-bars"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTENIDO PRINCIPAL -->
+            <div class="right_col" role="main">
+                <div class="page-title">
+                    <h3>Registro de Tiempos de Preparación - COLOMBINA</h3>
+                    <div id="clientIndicator" class="client-indicator" style="display: none;">
+                        Cliente: <span id="currentClient"></span>
+                    </div>
+                </div>
+                <div class="clearfix"></div> 
+
+                <!-- Indicador de estado -->
+                <div id="statusIndicator" class="status-indicator" style="display: none;"></div>
+
+                <!-- Botón temporal para pruebas 
+                <div class="text-center mb-3">
+                    <button onclick="probarConexionAzure()" class="btn btn-info btn-sm">
+                        <i class="fa fa-plug"></i> Probar Conexión Azure
+                    </button>
+                    <button onclick="verificarComparacion()" class="btn btn-warning btn-sm">
+                        <i class="fa fa-search"></i> Verificar Comparación
+                    </button>
+                </div>-->
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="x_panel">
+                            <div class="x_content">
+                                <!-- Panel de búsqueda -->
+                                <div class="search-panel">
+                                    <div class="table-controls">
+                                        <div class="input-group" style="width: 300px;">
+                                            <input type="text" id="buscarOrden" class="form-control" placeholder="Buscar por Order Key o Orden Externa...">
+                                            <div class="input-group-append">
+                                                <button class="btn btn-outline-success" type="button" onclick="filtrarTabla()">
+                                                    <i class="fa fa-search"></i> Buscar
+                                                </button>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- BOTÓN DE REFRESCAR -->
+                                        <div>
+                                            <button class="btn btn-outline-info" onclick="refrescarTablaCompleta()" title="Actualizar datos">
+                                                <i class="fa fa-refresh"></i> Refrescar Tabla
+                                            </button>
+                                        </div>
+                                        
+                                        <div class="table-info" id="infoTabla">
+                                            Mostrando 0 de 0 registros
+                                        </div>
+                                        <div class="form-group mb-0">
+                                            <select class="form-control form-control-sm" id="filasPorPagina" onchange="cambiarFilasPorPagina()" style="width: 120px;">
+                                                <option value="10">10 filas</option>
+                                                <option value="25" selected>25 filas</option>
+                                                <option value="50">50 filas</option>
+                                                <option value="100">100 filas</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Tabla de órdenes -->
+                                <div class="table-responsive">
+                                    <table class="table table-striped" id="tablaOrdenes">
+                                        <thead>
+                                            <tr>
+                                                <th>Estado</th>
+                                                <th>Order Key</th>
+                                                <th>Orden Externa</th>
+                                                <th>Cliente</th>
+                                                <th>Estado</th>
+                                                <th>Cantidad</th>
+                                                <th>Total Líneas</th>
+                                                <th>Almacén</th>
+                                                <th>Inicio</th>
+                                                <th>Fin</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="cuerpoTabla">
+                                            <!-- Los datos se cargarán aquí -->
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Paginación -->
+                                <nav aria-label="Paginación">
+                                    <ul class="pagination" id="paginacion">
+                                        <!-- La paginación se generará aquí -->
+                                    </ul>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FOOTER -->
+            <footer>
+                <div class="pull-right">
+                    Copyright © 2025 RANSA Control Tiempos. All rights reserved.
+                </div>
+                <div class="clearfix"></div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Modal para registrar tiempos -->
+    <div class="modal fade" id="modalTiempos" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitulo">Registrar Tiempos</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="modalOrderKey">
+                    <input type="hidden" id="modalTipo">
+                    <input type="hidden" id="modalStorerKey">
+                    
+                    <div class="form-group">
+                        <label><strong>Order Key:</strong> <span id="modalOrderKeyText"></span></label>
+                    </div>
+                    <div class="form-group">
+                        <label><strong>Orden Externa:</strong> <span id="modalOrdenExternaText"></span></label>
+                    </div>
+                    <div class="form-group">
+                        <label><strong>Cliente:</strong> <span id="modalClienteText"></span></label>
+                    </div>
+                    
+                    <div class="time-controls">
+                        <div class="form-group">
+                            <label>Fecha</label>
+                            <input type="date" id="modalFecha" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Hora</label>
+                            <input type="time" id="modalHora" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-success" onclick="guardarTiempo()">
+                        <i class="fa fa-save"></i> Guardar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="vendors/jquery/dist/jquery.min.js"></script>
+    <script src="vendors/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="vendors/fastclick/lib/fastclick.js"></script>
+    <script src="vendors/nprogress/nprogress.js"></script>
+    <script src="build/js/custom.min.js"></script>
+
+    <script>
+        // Array de clientes
+        const clientes = [
+            {
+                codigo: '3B',
+                nombre: 'Colombina',
+                logo: 'img/Colombina2005.webp',
+                ubicacion: 'Santa Cruz',
+                pagina: 'reporte1.html'
+            },
+            {
+                codigo: 'HIPER',
+                nombre: 'Hipermaxi',
+                logo: 'img/hiper.png',
+                ubicacion: 'Centro',
+                pagina: 'reporte1.html'
+            }
+        ];
+
+        // Variables globales
+        let datosOrdenes = [];
+        let datosFiltrados = [];
+        let registrosTiempos = [];
+        let ordenSeleccionada = null;
+        let paginaActual = 1;
+        let filasPorPagina = 25;
+        let terminoBusqueda = '';
+
+        // =============================================
+        // FUNCIONES PRINCIPALES MEJORADAS
+        // =============================================
+
+        // Función MEJORADA para obtener el estado del registro comparando con Azure
+        function obtenerEstadoRegistro(orderkey, externorderkey) {
+            console.log('🔍 Buscando estado para:', { orderkey, externorderkey });
+            
+            if (!registrosTiempos || registrosTiempos.length === 0) {
+                console.log('📭 No hay registros en Azure');
+                return {
+                    estado: 'pendiente',
+                    tieneInicio: false,
+                    tieneFin: false,
+                    registro: null
+                };
+            }
+            
+            // Buscar por orderkey (prioridad)
+            let registroEncontrado = registrosTiempos.find(reg => 
+                reg.orderkey && reg.orderkey.toString().trim() === orderkey.toString().trim()
+            );
+            
+            // Si no encuentra por orderkey, buscar por externorderkey
+            if (!registroEncontrado && externorderkey) {
+                registroEncontrado = registrosTiempos.find(reg => 
+                    reg.ordenexterna && reg.ordenexterna.toString().trim() === externorderkey.toString().trim()
+                );
+            }
+            
+            console.log('📋 Registro encontrado:', registroEncontrado);
+            
+            if (!registroEncontrado) {
+                return {
+                    estado: 'pendiente',
+                    tieneInicio: false,
+                    tieneFin: false,
+                    registro: null
+                };
+            }
+
+            // Verificar si tiene inicio y fin
+            const tieneInicio = registroEncontrado.inicio !== null && 
+                                registroEncontrado.inicio !== undefined && 
+                                registroEncontrado.inicio !== '';
+            
+            const tieneFin = registroEncontrado.fin !== null && 
+                             registroEncontrado.fin !== undefined && 
+                             registroEncontrado.fin !== '';
+
+            console.log('⏰ Estado tiempos:', { tieneInicio, tieneFin, inicio: registroEncontrado.inicio, fin: registroEncontrado.fin });
+
+            let estado = 'pendiente';
+            if (tieneInicio && tieneFin) {
+                estado = 'completado';
+            } else if (tieneInicio) {
+                estado = 'iniciado';
+            }
+
+            return {
+                estado: estado,
+                tieneInicio: tieneInicio,
+                tieneFin: tieneFin,
+                registro: registroEncontrado
+            };
+        }
+
+        // Función para formatear el indicador de estado
+        function formatearEstadoRegistro(estado) {
+            const estados = {
+                'pendiente': { clase: 'estado-pendiente', texto: 'Pendiente', badge: 'badge-danger' },
+                'iniciado': { clase: 'estado-iniciado', texto: 'Iniciado', badge: 'badge-warning' },
+                'completado': { clase: 'estado-completado', texto: 'Completado', badge: 'badge-success' }
+            };
+
+            const info = estados[estado] || estados['pendiente'];
+            return `
+                <div class="d-flex align-items-center">
+                    <span class="estado-registro ${info.clase}"></span>
+                    <span class="badge badge-estado ${info.badge}">${info.texto}</span>
+                </div>
+            `;
+        }
+
+        // Función MEJORADA para cargar registros con sincronización
+        function cargarRegistrosTiempos() {
+            const usuario = JSON.parse(localStorage.getItem('usuario'));
+            if (!usuario) {
+                console.log('No hay usuario logueado');
+                return;
+            }
+
+            console.log('🔄 Cargando registros para usuario:', usuario.id);
+            
+            const statusDiv = document.getElementById('statusIndicator');
+            statusDiv.className = 'status-indicator status-incomplete';
+            statusDiv.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Sincronizando con Azure...';
+            statusDiv.style.display = 'block';
+
+            fetch('api/obtener_registros_tiempos.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    usuarioid: usuario.id,
+                    almacen: usuario.almacen
+                })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Error HTTP: ' + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('📥 Respuesta completa de Azure:', data);
+                
+                if (data.success) {
+                    registrosTiempos = data.registros;
+                    console.log('✅ Registros cargados desde Azure:', registrosTiempos);
+                    console.log('📊 Total de registros en Azure:', registrosTiempos.length);
+                    
+                    // Forzar actualización de la tabla después de cargar registros
+                    actualizarTabla();
+                    
+                    statusDiv.className = 'status-indicator status-complete';
+                    statusDiv.innerHTML = `<i class="fa fa-check-circle"></i> ${data.total} registros sincronizados`;
+                    
+                    setTimeout(() => {
+                        statusDiv.style.display = 'none';
+                    }, 3000);
+                    
+                } else {
+                    throw new Error(data.error || 'Error desconocido de Azure');
+                }
+            })
+            .catch(err => {
+                console.error('❌ Error cargando registros:', err);
+                
+                statusDiv.className = 'status-indicator status-incomplete';
+                statusDiv.innerHTML = `<i class="fa fa-exclamation-triangle"></i> Error sincronizando: ${err.message}`;
+                statusDiv.style.display = 'block';
+                
+                // Continuar con datos vacíos
+                registrosTiempos = [];
+                actualizarTabla();
+            });
+        }
+
+        // Función MEJORADA para renderizar tabla con comparación real
+        function renderizarTabla(ordenes) {
+            const cuerpoTabla = document.getElementById('cuerpoTabla');
+            
+            if (!ordenes || ordenes.length === 0) {
+                cuerpoTabla.innerHTML = '<tr><td colspan="10" class="text-center">No se encontraron órdenes</td></tr>';
+                return;
+            }
+
+            console.log('🎯 Renderizando tabla con', ordenes.length, 'órdenes');
+            console.log('📊 Registros Azure disponibles:', registrosTiempos.length);
+
+            cuerpoTabla.innerHTML = ordenes.map(orden => {
+                const nombreAlmacen = obtenerNombreAlmacen(orden.whseid);
+                const estadoFormateado = formatearEstado(orden.status);
+                const cantidad = orden.totalqty ? parseInt(orden.totalqty) : 0;
+                
+                // Obtener estado ACTUALIZADO comparando con Azure
+                const estadoInfo = obtenerEstadoRegistro(orden.orderkey, orden.externorderkey);
+                const estadoRegistroFormateado = formatearEstadoRegistro(estadoInfo.estado);
+
+                console.log('🔄 Orden:', orden.orderkey, 'Estado:', estadoInfo.estado, 'Inicio:', estadoInfo.tieneInicio, 'Fin:', estadoInfo.tieneFin);
+
+                // Determinar qué botones mostrar basado en datos REALES de Azure
+                const mostrarBotonInicio = !estadoInfo.tieneInicio;
+                const mostrarBotonFin = !estadoInfo.tieneFin;
+
+                return `
+                    <tr>
+                        <td>${estadoRegistroFormateado}</td>
+                        <td><strong>${orden.orderkey || 'N/A'}</strong></td>
+                        <td>${orden.externorderkey || 'N/A'}</td>
+                        <td>${orden.storerkey || 'N/A'}</td>
+                        <td>${estadoFormateado}</td>
+                        <td><span class="badge badge-light">${cantidad}</span></td>
+                        <td><span class="badge badge-info">${orden.totalorderlines || '0'}</span></td>
+                        <td><span class="badge badge-success">${nombreAlmacen}</span></td>
+                        <td>
+                            ${mostrarBotonInicio ? 
+                                `<button class="btn btn-outline-primary btn-sm" 
+                                    onclick="abrirModalInicio('${orden.orderkey}', '${orden.externorderkey}', '${orden.storerkey}')">
+                                    <i class="fa fa-play"></i> Inicio
+                                </button>` :
+                                `<span class="badge badge-registrado">
+                                    <i class="fa fa-check"></i> Inicio Registrado
+                                </span>`
+                            }
+                        </td>
+                        <td>
+                            ${mostrarBotonFin ? 
+                                `<button class="btn btn-outline-success btn-sm" 
+                                    onclick="abrirModalFin('${orden.orderkey}', '${orden.externorderkey}', '${orden.storerkey}')">
+                                    <i class="fa fa-stop"></i> Fin
+                                </button>` :
+                                `<span class="badge badge-registrado">
+                                    <i class="fa fa-check"></i> Fin Registrado
+                                </span>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            console.log('✅ Tabla renderizada correctamente');
+        }
+
+        // Función MEJORADA para guardar tiempos con actualización automática
+        function guardarTiempo() {
+            const fecha = document.getElementById('modalFecha').value;
+            const hora = document.getElementById('modalHora').value;
+            const orderkey = document.getElementById('modalOrderKey').value;
+            const tipo = document.getElementById('modalTipo').value;
+            const usuario = JSON.parse(localStorage.getItem('usuario'));
+
+            if (!fecha || !hora) {
+                alert('Por favor complete fecha y hora');
+                return;
+            }
+
+            const fechaHora = new Date(`${fecha}T${hora}`).toISOString();
+            
+            // Preparar datos para guardar
+            const datosTiempo = {
+                orderkey: orderkey,
+                ordenexterna: ordenSeleccionada.ordenExterna,
+                cliente: ordenSeleccionada.storerkey,
+                inicio: tipo === 'inicio' ? fechaHora : null,
+                fin: tipo === 'fin' ? fechaHora : null,
+                usuarioid: usuario.id
+            };
+
+            console.log('💾 Guardando tiempo:', datosTiempo);
+
+            // Mostrar loading en el botón
+            const btnGuardar = document.querySelector('#modalTiempos .btn-success');
+            const originalText = btnGuardar.innerHTML;
+            btnGuardar.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Guardando...';
+            btnGuardar.disabled = true;
+
+            // Guardar en Azure
+            fetch('api/guardar_tiempo.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(datosTiempo)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Error HTTP: ' + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('📨 Respuesta de guardado:', data);
+                
+                if (data.success) {
+                    mostrarMensajeExito(`✅ ${tipo === 'inicio' ? 'Inicio' : 'Fin'} registrado para ${orderkey}`);
+                    
+                    // Cerrar modal
+                    $('#modalTiempos').modal('hide');
+                    
+                    // Recargar registros de Azure después de guardar
+                    console.log('🔄 Recargando registros después de guardar...');
+                    setTimeout(() => {
+                        cargarRegistrosTiempos();
+                    }, 1000);
+                    
+                } else {
+                    throw new Error(data.error || 'Error al guardar');
+                }
+            })
+            .catch(err => {
+                console.error('❌ Error guardando:', err);
+                mostrarError('Error al guardar: ' + err.message);
+            })
+            .finally(() => {
+                // Restaurar botón
+                btnGuardar.innerHTML = originalText;
+                btnGuardar.disabled = false;
+            });
+        }
+
+        // =============================================
+        // FUNCIONES DE UTILIDAD Y DEBUG
+        // =============================================
+
+        // Función para probar conexión
+        function probarConexionAzure() {
+            fetch('api/test_conexion.php')
+            .then(response => response.json())
+            .then(data => {
+                console.log('🧪 Test Conexión:', data);
+                if (data.success) {
+                    alert('✅ CONEXIÓN EXITOSA\nTotal registros: ' + data.total_registros);
+                } else {
+                    alert('❌ ERROR DE CONEXIÓN\nRevisa la consola para más detalles');
+                    console.error('Detalles del error:', data);
+                }
+            })
+            .catch(err => {
+                console.error('Error en test:', err);
+                alert('❌ ERROR: ' + err.message);
+            });
+        }
+
+        // Función de DEBUG para verificar la comparación
+        function verificarComparacion() {
+            const usuario = JSON.parse(localStorage.getItem('usuario'));
+            if (!usuario) return;
+
+            console.log('🔍 === VERIFICACIÓN DE COMPARACIÓN ===');
+            console.log('📊 Datos BigQuery:', datosOrdenes.length, 'órdenes');
+            console.log('📊 Datos Azure:', registrosTiempos.length, 'registros');
+            
+            // Verificar algunas órdenes específicas
+            const ordenesParaVerificar = datosOrdenes.slice(0, 5); // Primeras 5 órdenes
+            
+            ordenesParaVerificar.forEach((orden, index) => {
+                const estado = obtenerEstadoRegistro(orden.orderkey, orden.externorderkey);
+                console.log(`${index + 1}. Orden: ${orden.orderkey} -> Estado: ${estado.estado}, Inicio: ${estado.tieneInicio}, Fin: ${estado.tieneFin}`);
+            });
+            
+            console.log('=== FIN VERIFICACIÓN ===');
+        }
+
+        // Función para refrescar toda la tabla
+        function refrescarTablaCompleta() {
+            const cuerpoTabla = document.getElementById('cuerpoTabla');
+            cuerpoTabla.innerHTML = '<tr><td colspan="10" class="text-center"><i class="fa fa-spinner fa-spin"></i> Actualizando datos...</td></tr>';
+            
+            const statusDiv = document.getElementById('statusIndicator');
+            statusDiv.className = 'status-indicator status-incomplete';
+            statusDiv.innerHTML = '<i class="fa fa-refresh fa-spin"></i> Actualizando desde Azure...';
+            statusDiv.style.display = 'block';
+            
+            // Recargar datos de BigQuery
+            cargarDatosBigQuery();
+            
+            // Recargar registros de tiempos
+            cargarRegistrosTiempos();
+            
+            // Limpiar búsqueda
+            document.getElementById('buscarOrden').value = '';
+            terminoBusqueda = '';
+            
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        // =============================================
+        // FUNCIONES EXISTENTES (MANTENIDAS)
+        // =============================================
+
+        // Función para obtener el cliente seleccionado
+        function obtenerClienteSeleccionado() {
+            const clienteGuardado = localStorage.getItem('clienteSeleccionado');
+            if (clienteGuardado) {
+                return JSON.parse(clienteGuardado);
+            }
+            return null;
+        }
+
+        // Función para cargar el menú de clientes
+        function cargarMenuClientes() {
+            const menuClientes = document.getElementById('menuClientes');
+            menuClientes.innerHTML = '';
+
+            clientes.forEach(cliente => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <a href="#" class="menu-client-item" onclick="seleccionarClienteDesdeMenu('${cliente.codigo}', '${cliente.nombre}', '${cliente.logo}', '${cliente.ubicacion}')">
+                        <img src="${cliente.logo}" alt="${cliente.nombre}">
+                        <span>${cliente.nombre}</span>
+                    </a>
+                `;
+                menuClientes.appendChild(li);
+            });
+        }
+
+        // Función para cargar el menú de tiendas
+        function cargarMenuTiendas() {
+            const menuTiendas = document.getElementById('menuTiendas');
+            menuTiendas.innerHTML = '';
+
+            const cliente = obtenerClienteSeleccionado();
+            if (!cliente) {
+                const li = document.createElement('li');
+                li.innerHTML = `<a href="#" class="menu-tienda-item"><span>Selecciona un cliente</span></a>`;
+                menuTiendas.appendChild(li);
+                return;
+            }
+
+            // Cargar tiendas para el cliente actual
+            const url = 'api/get_tiendas.php?cliente=' + encodeURIComponent(cliente.codigo);
+
+            fetch(url)
+                .then(response => response.json())
+                .then(tiendas => {
+                    menuTiendas.innerHTML = '';
+
+                    if (tiendas && tiendas.length > 0) {
+                        tiendas.forEach(tienda => {
+                            const li = document.createElement('li');
+                            li.innerHTML = `
+                                <a href="#" class="menu-tienda-item" onclick="seleccionarTiendaDesdeMenu(${JSON.stringify(tienda).replace(/"/g, '&quot;')})">
+                                    <img src="img/3b-logo.png" alt="Tienda ${tienda.numero}">
+                                    <span>Tienda ${tienda.numero}</span>
+                                </a>
+                            `;
+                            menuTiendas.appendChild(li);
+                        });
+                    } else {
+                        const li = document.createElement('li');
+                        li.innerHTML = `<a href="#" class="menu-tienda-item"><span>No hay tiendas</span></a>`;
+                        menuTiendas.appendChild(li);
+                    }
+                })
+                .catch(err => {
+                    console.error('Error cargando tiendas para menú:', err);
+                    const li = document.createElement('li');
+                    li.innerHTML = `<a href="#" class="menu-tienda-item"><span>Error cargando tiendas</span></a>`;
+                    menuTiendas.appendChild(li);
+                });
+        }
+
+        // Función para seleccionar cliente desde el menú
+        function seleccionarClienteDesdeMenu(codigo, nombre, logo, ubicacion) {
+            const clienteActual = obtenerClienteSeleccionado();
+            
+            if (clienteActual && clienteActual.codigo === codigo) {
+                return;
+            }
+            
+            const nuevoCliente = {
+                codigo: codigo,
+                nombre: nombre,
+                logo: logo,
+                ubicacion: ubicacion,
+                timestamp: new Date().toISOString()
+            };
+            
+            localStorage.setItem('clienteSeleccionado', JSON.stringify(nuevoCliente));
+            window.location.href = "reporte1.html";
+        }
+
+        // Función para seleccionar tienda desde el menú
+        function seleccionarTiendaDesdeMenu(tiendaInfo) {
+            const cliente = obtenerClienteSeleccionado();
+            
+            if (!cliente) {
+                alert('Primero selecciona un cliente');
+                return;
+            }
+
+            const tiendaSeleccionada = {
+                numero: tiendaInfo.numero,
+                prefix: tiendaInfo.prefix,
+                storerkey: tiendaInfo.storerkey,
+                cliente: cliente
+            };
+            
+            localStorage.setItem('tiendaSeleccionada', JSON.stringify(tiendaSeleccionada));
+            window.location.href = "tienda_detalle.html?tienda=" + encodeURIComponent(tiendaInfo.numero) + 
+                                  "&cliente=" + encodeURIComponent(cliente.codigo);
+        }
+
+        // Función para mapear whseid a nombre de almacén
+        function obtenerNombreAlmacen(whseid) {
+            const mapeoAlmacenes = {
+                'wmwhse7': 'Illimani',
+                'wmwhse6': 'Toborochi', 
+                'wmwhse43': 'Tunari'
+            };
+            return mapeoAlmacenes[whseid] || whseid || 'N/A';
+        }
+
+        // Función para formatear estado con badges
+        function formatearEstado(status) {
+            const estados = {
+                '55': 'badge badge-warning',
+                '95': 'badge badge-success',
+                '85': 'badge badge-info',
+                'default': 'badge badge-secondary'
+            };
+            
+            const clase = estados[status] || estados['default'];
+            return `<span class="${clase}">${status}</span>`;
+        }
+
+        // Cargar datos al iniciar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            // Verificar si el usuario está logueado
+            const usuario = JSON.parse(localStorage.getItem('usuario'));
+            
+            if (!usuario) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Mostrar información del usuario en el sidebar
+            document.getElementById('userName').textContent = usuario.nombre;
+            
+            // Mostrar información del usuario en el header
+            document.getElementById('currentClient').textContent = usuario.nombre + ' - ' + usuario.almacen;
+            document.getElementById('clientIndicator').style.display = 'inline-block';
+
+            cargarMenuClientes();
+            cargarMenuTiendas();
+
+            const cliente = obtenerClienteSeleccionado();
+            if (cliente) {
+                document.getElementById('currentClient').textContent = cliente.nombre;
+                document.getElementById('clientIndicator').style.display = 'inline-block';
+            }
+
+            // Event listener para búsqueda con Enter
+            document.getElementById('buscarOrden').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    filtrarTabla();
+                }
+            });
+
+            // Cargar datos de BigQuery
+            cargarDatosBigQuery();
+            
+            // Cargar registros de tiempos al iniciar
+            cargarRegistrosTiempos();
+        });
+
+        // Cargar datos desde BigQuery
+        function cargarDatosBigQuery() {
+            const cuerpoTabla = document.getElementById('cuerpoTabla');
+            cuerpoTabla.innerHTML = '<tr><td colspan="10" class="text-center">Cargando datos desde BigQuery...</td></tr>';
+
+            const usuario = JSON.parse(localStorage.getItem('usuario'));
+
+            fetch('api/consultar_bigquery.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    },
+                body: JSON.stringify({
+                    whseid: usuario.almacen
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    cuerpoTabla.innerHTML = `<tr><td colspan="10" class="text-center text-danger">Error: ${data.error}</td></tr>`;
+                    return;
+                }
+                datosOrdenes = data;
+                datosFiltrados = [...data];
+                console.log('📊 Datos cargados desde BigQuery:', datosOrdenes);
+                actualizarTabla();
+            })
+            .catch(err => {
+                console.error('Error cargando datos:', err);
+                cuerpoTabla.innerHTML = `<tr><td colspan="10" class="text-center text-danger">Error al cargar los datos</td></tr>`;
+            });
+        }
+
+        // Función para pantalla completa
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                // Entrar en pantalla completa
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen();
+                } else if (document.documentElement.webkitRequestFullscreen) {
+                    document.documentElement.webkitRequestFullscreen();
+                } else if (document.documentElement.msRequestFullscreen) {
+                    document.documentElement.msRequestFullscreen();
+                }
+            } else {
+                // Salir de pantalla completa
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+            }
+        }
+
+        // Función para recargar la página
+        function recargarPagina() {
+            location.reload();
+        }
+
+        // Función para cerrar sesión
+        function cerrarSesion() {
+            // Limpiar localStorage si es necesario
+            localStorage.removeItem('usuario');
+            localStorage.removeItem('clienteSeleccionado');
+            localStorage.removeItem('tiendaSeleccionada');
+            
+            // Redirigir al login
+            window.location.href = 'login.html';
+        }
+
+        // Inicializar tooltips de Bootstrap
+        $(document).ready(function() {
+            $('[data-toggle="tooltip"]').tooltip();
+        });
+
+        // Filtrar tabla por búsqueda
+        function filtrarTabla() {
+            terminoBusqueda = document.getElementById('buscarOrden').value.toLowerCase().trim();
+            paginaActual = 1;
+            
+            if (terminoBusqueda === '') {
+                datosFiltrados = [...datosOrdenes];
+            } else {
+                datosFiltrados = datosOrdenes.filter(orden => 
+                    (orden.orderkey && orden.orderkey.toLowerCase().includes(terminoBusqueda)) ||
+                    (orden.externorderkey && orden.externorderkey.toLowerCase().includes(terminoBusqueda))
+                );
+            }
+            
+            actualizarTabla();
+        }
+
+        // Cambiar número de filas por página
+        function cambiarFilasPorPagina() {
+            filasPorPagina = parseInt(document.getElementById('filasPorPagina').value);
+            paginaActual = 1;
+            actualizarTabla();
+        }
+
+        // Actualizar tabla completa
+        function actualizarTabla() {
+            const inicio = (paginaActual - 1) * filasPorPagina;
+            const fin = inicio + filasPorPagina;
+            const datosPaginados = datosFiltrados.slice(inicio, fin);
+            
+            renderizarTabla(datosPaginados);
+            actualizarPaginacion();
+            actualizarInfoTabla();
+            
+            // Ejecutar verificación después de renderizar
+            setTimeout(verificarComparacion, 1000);
+        }
+
+        // Actualizar información de la tabla
+        function actualizarInfoTabla() {
+            const totalRegistros = datosFiltrados.length;
+            const inicio = (paginaActual - 1) * filasPorPagina + 1;
+            const fin = Math.min(paginaActual * filasPorPagina, totalRegistros);
+            
+            let infoTexto = `Mostrando ${inicio}-${fin} de ${totalRegistros} registros`;
+            if (terminoBusqueda) {
+                infoTexto += ` (filtrados)`;
+            }
+            
+            document.getElementById('infoTabla').textContent = infoTexto;
+        }
+
+        // Actualizar paginación
+        function actualizarPaginacion() {
+            const totalPaginas = Math.ceil(datosFiltrados.length / filasPorPagina);
+            const paginacion = document.getElementById('paginacion');
+            
+            let html = '';
+            
+            // Botón anterior
+            html += `<li class="page-item ${paginaActual === 1 ? 'disabled' : ''}">
+                        <a class="page-link" href="#" onclick="cambiarPagina(${paginaActual - 1})">Anterior</a>
+                    </li>`;
+            
+            // Números de página
+            for (let i = 1; i <= totalPaginas; i++) {
+                if (i === 1 || i === totalPaginas || (i >= paginaActual - 2 && i <= paginaActual + 2)) {
+                    html += `<li class="page-item ${i === paginaActual ? 'active' : ''}">
+                                <a class="page-link" href="#" onclick="cambiarPagina(${i})">${i}</a>
+                            </li>`;
+                } else if (i === paginaActual - 3 || i === paginaActual + 3) {
+                    html += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+                }
+            }
+            
+            // Botón siguiente
+            html += `<li class="page-item ${paginaActual === totalPaginas ? 'disabled' : ''}">
+                        <a class="page-link" href="#" onclick="cambiarPagina(${paginaActual + 1})">Siguiente</a>
+                    </li>`;
+            
+            paginacion.innerHTML = html;
+        }
+
+        // Cambiar página
+        function cambiarPagina(pagina) {
+            paginaActual = pagina;
+            actualizarTabla();
+            window.scrollTo(0, 0);
+        }
+
+        // Abrir modal para inicio
+        function abrirModalInicio(orderkey, ordenExterna, storerkey) {
+            // Verificar nuevamente si ya tiene inicio registrado
+            const estadoInfo = obtenerEstadoRegistro(orderkey, ordenExterna);
+            if (estadoInfo.tieneInicio) {
+                mostrarError('Esta orden ya tiene un inicio registrado');
+                return;
+            }
+
+            ordenSeleccionada = { orderkey, ordenExterna, storerkey, tipo: 'inicio' };
+            
+            document.getElementById('modalTitulo').textContent = 'Registrar Inicio de Preparación';
+            document.getElementById('modalOrderKey').value = orderkey;
+            document.getElementById('modalTipo').value = 'inicio';
+            document.getElementById('modalOrderKeyText').textContent = orderkey;
+            document.getElementById('modalOrdenExternaText').textContent = ordenExterna;
+            document.getElementById('modalClienteText').textContent = storerkey;
+            document.getElementById('modalStorerKey').value = storerkey;
+            
+            // Establecer fecha y hora actual
+            const ahora = new Date();
+            document.getElementById('modalFecha').value = ahora.toISOString().split('T')[0];
+            document.getElementById('modalHora').value = ahora.toTimeString().slice(0,5);
+            
+            $('#modalTiempos').modal('show');
+        }
+
+        // Abrir modal para fin
+        function abrirModalFin(orderkey, ordenExterna, storerkey) {
+            // Verificar nuevamente si ya tiene fin registrado
+            const estadoInfo = obtenerEstadoRegistro(orderkey, ordenExterna);
+            if (estadoInfo.tieneFin) {
+                mostrarError('Esta orden ya tiene un fin registrado');
+                return;
+            }
+
+            ordenSeleccionada = { orderkey, ordenExterna, storerkey, tipo: 'fin' };
+            
+            document.getElementById('modalTitulo').textContent = 'Registrar Fin de Preparación';
+            document.getElementById('modalOrderKey').value = orderkey;
+            document.getElementById('modalTipo').value = 'fin';
+            document.getElementById('modalOrderKeyText').textContent = orderkey;
+            document.getElementById('modalOrdenExternaText').textContent = ordenExterna;
+            document.getElementById('modalClienteText').textContent = storerkey;
+            document.getElementById('modalStorerKey').value = storerkey;
+            
+            // Establecer fecha y hora actual
+            const ahora = new Date();
+            document.getElementById('modalFecha').value = ahora.toISOString().split('T')[0];
+            document.getElementById('modalHora').value = ahora.toTimeString().slice(0,5);
+            
+            $('#modalTiempos').modal('show');
+        }
+
+        function mostrarMensajeExito(mensaje) {
+            const statusDiv = document.getElementById('statusIndicator');
+            statusDiv.className = 'status-indicator status-complete';
+            statusDiv.innerHTML = `<i class="fa fa-check-circle"></i> ${mensaje}`;
+            statusDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 4000);
+        }
+
+        function mostrarError(mensaje) {
+            const statusDiv = document.getElementById('statusIndicator');
+            statusDiv.className = 'status-indicator status-incomplete';
+            statusDiv.innerHTML = `<i class="fa fa-exclamation-triangle"></i> ${mensaje}`;
+            statusDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

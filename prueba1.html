@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba API Infor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        .container {
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        input, button {
+            padding: 10px;
+            margin: 5px;
+            font-size: 16px;
+        }
+        input {
+            width: 300px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .success {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .loading {
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Prueba API Infor</h1>
+        
+        <div>
+            <label for="ordenExterna">Orden Externa:</label><br>
+            <input type="text" id="ordenExterna" placeholder="Ingrese número de orden externa">
+            <button onclick="consultarOrden()">Consultar</button>
+        </div>
+
+        <div id="resultado" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        async function consultarOrden() {
+            const ordenExterna = document.getElementById('ordenExterna').value.trim();
+            const resultadoDiv = document.getElementById('resultado');
+            
+            if (!ordenExterna) {
+                alert('Por favor ingrese una orden externa');
+                return;
+            }
+
+            // Mostrar loading
+            resultadoDiv.style.display = 'block';
+            resultadoDiv.className = 'result loading';
+            resultadoDiv.innerHTML = '🔄 Consultando API Infor...';
+
+            try {
+                // Hacer la consulta directamente desde el frontend (para prueba)
+                const response = await fetch(`https://mingle-sso.inforcloudsuite.com:443/RANSA_PRD/as/token.oauth2`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({
+                        "grant_type": "password",
+                        "username": "RANSA_PRD#MOKINRdXbbD00lZK_lHS_yZbVA0LzN00UB4nSN5kWrsbQ-lohV8eqjuau329XpqRFWc7Njaro_GmYJg1Sv9eyQ",
+                        "password": "xWU0qhiUWucTns-GQWPLAG9DGwIFpezHmEr1Opslt3FMZ6MZ39jkSjg_2JjRNVmgUkzLPbPvsyOSgGrJE1sAGg",
+                        "client_id": "RANSA_PRD~pjoQpgw_5-hD4-u0xG3tlmUWyhrVnq7uwSuvbgo6dZg",
+                        "client_secret": "fQSXR0FtOVgGBSBSj9CAcMrQonRZXOAb0sQQLncClxD2AKVnPMKqx2JnPkmRC6AF1nN-_ANZCokwAe6woFnxYQ"
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Error en token: ${response.status}`);
+                }
+
+                const tokenData = await response.json();
+                
+                if (!tokenData.access_token) {
+                    throw new Error('No se pudo obtener token de acceso');
+                }
+
+                const token = tokenData.access_token;
+                resultadoDiv.innerHTML = '✅ Token obtenido. Consultando orden...';
+
+                // Consultar la orden
+                const ordenResponse = await fetch(`https://mingle-ionapi.inforcloudsuite.com/RANSA_PRD/WM/wmwebservice_rest/RANSA_PRD_RANSA_PRD_SCE_PRD_0_wmwhse3/shipments/externorderkey/${ordenExterna}`, {
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "x-infor-tenantID": "RANSA_PRD",
+                        "Accept": "application/json"
+                    }
+                });
+
+                if (!ordenResponse.ok) {
+                    if (ordenResponse.status === 404) {
+                        throw new Error('❌ Orden no encontrada en Infor');
+                    } else {
+                        throw new Error(`Error en consulta: ${ordenResponse.status}`);
+                    }
+                }
+
+                const ordenData = await ordenResponse.json();
+
+                // Mostrar resultados
+                resultadoDiv.className = 'result success';
+                resultadoDiv.innerHTML = formatResult(ordenData, ordenExterna);
+
+            } catch (error) {
+                resultadoDiv.className = 'result error';
+                resultadoDiv.innerHTML = `❌ Error: ${error.message}`;
+                console.error('Error completo:', error);
+            }
+        }
+
+        function formatResult(data, ordenExterna) {
+            // Función para formatear fechas
+            function formatearFecha(fechaIso) {
+                if (!fechaIso) return 'N/A';
+                try {
+                    const fecha = new Date(fechaIso);
+                    return fecha.toLocaleString('es-ES');
+                } catch (e) {
+                    return fechaIso;
+                }
+            }
+
+            let resultado = `✅ ORDEN ENCONTRADA: ${ordenExterna}\n\n`;
+            resultado += `=== INFORMACIÓN BÁSICA ===\n`;
+            resultado += `Order Key: ${data.orderkey || 'N/A'}\n`;
+            resultado += `Orden Externa: ${data.externorderkey || 'N/A'}\n`;
+            resultado += `Compañía: ${data.ccompany || 'N/A'}\n`;
+            resultado += `Ciudad: ${data.ccity || 'N/A'}\n`;
+            resultado += `Tipo: ${data.type || 'N/A'}\n`;
+            resultado += `Estado: ${data.status || 'N/A'}\n`;
+            resultado += `Almacén: ${data.whseid || 'N/A'}\n\n`;
+
+            resultado += `=== DIRECCIÓN ===\n`;
+            resultado += `Dirección 1: ${data.straddress1 || 'N/A'}\n`;
+            resultado += `Dirección 2: ${data.straddress2 || 'N/A'}\n\n`;
+
+            resultado += `=== FECHAS ===\n`;
+            resultado += `Creación: ${formatearFecha(data.adddate)}\n`;
+            resultado += `Edición: ${formatearFecha(data.editdate)}\n`;
+            resultado += `Envío Real: ${formatearFecha(data.actualshipdate)}\n`;
+            resultado += `Envío Programado: ${formatearFecha(data.schedshipdate)}\n\n`;
+
+            resultado += `=== TOTALES ===\n`;
+            resultado += `Pallets: ${data.totalpallet || '0'}\n`;
+            resultado += `Peso: ${data.totalgrosswgt || '0'}\n`;
+            resultado += `Volumen: ${data.totalcube || '0'}\n`;
+            resultado += `Precio: ${data.totalprice || '0'}\n\n`;
+
+            resultado += `=== DATOS COMPLETOS (JSON) ===\n`;
+            resultado += JSON.stringify(data, null, 2);
+
+            return resultado;
+        }
+
+        // Ejemplo de uso automático al cargar la página (opcional)
+        // document.getElementById('ordenExterna').value = 'TU_ORDEN_EJEMPLO';
+    </script>
+</body>
+</html>

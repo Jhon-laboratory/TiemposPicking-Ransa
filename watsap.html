@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enviar mensaje por WhatsApp</title>
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+
+<style>
+body {
+  background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+  font-family: 'Segoe UI', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card {
+  border-radius: 20px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  padding: 30px;
+  max-width: 450px;
+  width: 100%;
+}
+.btn-primary {
+  background-color: #25D366;
+  border: none;
+}
+.btn-primary:hover {
+  background-color: #1ebe57;
+}
+</style>
+</head>
+
+<body>
+<div class="card">
+  <h4 class="text-center mb-4">📲 Enviar mensaje por WhatsApp</h4>
+  <form id="form_envio" class="needs-validation" novalidate>
+
+    <!-- País -->
+    <div class="mb-3">
+      <label for="txt_pais" class="form-label">País</label>
+      <select class="form-select" id="txt_pais">
+        <option value="591" selected>🇧🇴 Bolivia (+591)</option>
+        <option value="593">🇪🇨 Ecuador (+593)</option>
+        <option value="51">🇵🇪 Perú (+51)</option>
+        <option value="54">🇦🇷 Argentina (+54)</option>
+        <option value="56">🇨🇱 Chile (+56)</option>
+      </select>
+    </div>
+
+    <!-- Celular -->
+    <div class="mb-3">
+      <label for="txt_celular" class="form-label">Número de celular</label>
+      <input type="text" class="form-control" id="txt_celular" placeholder="Ej: 77657438" required>
+    </div>
+
+    <!-- Documento -->
+    <div class="mb-3">
+      <label for="txt_documento" class="form-label">Documento</label>
+      <input type="text" class="form-control" id="txt_documento" placeholder="Ej: CI o nombre del archivo" required>
+    </div>
+
+    <!-- Imagen -->
+    <div class="mb-3">
+      <label for="txt_archivo" class="form-label">Imagen (opcional)</label>
+      <input type="file" class="form-control" id="txt_archivo" accept="image/*">
+      <input type="hidden" id="txt_archivo_base64">
+    </div>
+
+    <!-- Botón -->
+    <div class="d-grid">
+      <button type="button" class="btn btn-primary" id="btn_notificar">Enviar mensaje</button>
+    </div>
+  </form>
+</div>
+
+<script>
+$(document).ready(function() {
+  var token = "GA251022104913";
+  var api = "https://script.google.com/macros/s/AKfycbyoBhxuklU5D3LTguTcYAS85klwFINHxxd-FroauC4CmFVvS0ua/exec";
+
+  $("#txt_archivo").change(function() {
+    subirFoto("txt_archivo");
+  });
+
+  $("#btn_notificar").click(function() {
+    var pais = $("#txt_pais").val();
+    var celular = $("#txt_celular").val().replace(/\D/g, ''); // limpia caracteres no numéricos
+    var numeroCompleto = pais + celular;
+
+    if (!celular) {
+      alert("Por favor, ingresa el número de celular.");
+      return;
+    }
+
+    var payload = {
+      "op": "registermessage",
+      "token_qr": token,
+      "mensajes": [
+        {
+          "numero": numeroCompleto,
+          "mensaje": "Mensaje automático: Documento es *" + $("#txt_documento").val() + "*"
+        }
+      ]
+    };
+
+    var imagen = $("#txt_archivo_base64").val();
+    if (imagen) {
+      payload.mensajes.push({
+        "numero": numeroCompleto,
+        "imagenbase64": imagen
+      });
+    }
+
+    $.ajax({
+      url: api,
+      jsonp: "callback",
+      method: 'POST',
+      data: JSON.stringify(payload),
+      async: false,
+      success: function(respuesta) {
+        alert(respuesta.message || "Mensaje enviado correctamente ✅");
+        $("#form_envio")[0].reset();
+      },
+      error: function() {
+        alert("⚠️ Error al enviar. Verifica tu conexión o token.");
+      }
+    });
+  });
+});
+
+// Funciones auxiliares
+function base64(file, callback){
+  var reader = new FileReader();
+  reader.onload = function(e){
+    var base64 = btoa(e.target.result);
+    callback(base64);
+  };
+  reader.readAsBinaryString(file[0].files[0]);
+}
+
+async function subirFoto(id){
+  var foto = await new Promise((resolve) => {
+    base64($('#'+id), function(data){ resolve(data); });
+  });
+  $("#"+id+"_base64").val(foto);
+}
+</script>
+
+</body>
+</html>
